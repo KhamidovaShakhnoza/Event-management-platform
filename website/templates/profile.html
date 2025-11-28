@@ -65,11 +65,27 @@
                 </td>
                 <td>{{ event.location }}</td>
                 <td>
-                  <!-- placeholders for later edit/delete -->
+                  <!-- View -->
                   <a href="{{ url_for('views.event_detail', event_id=event.id) }}"
                      class="btn btn-outline-primary btn-sm">
                     View
                   </a>
+
+                  <!-- Edit -->
+                  <a href="{{ url_for('views.edit_event', event_id=event.id) }}"
+                     class="btn btn-outline-primary btn-sm ml-1">
+                    Edit
+                  </a>
+
+                  <!-- Delete -->
+                  <form method="POST"
+                        action="{{ url_for('views.delete_event', event_id=event.id) }}"
+                        style="display:inline-block;"
+                        onsubmit="return confirm('Delete this event?');">
+                    <button type="submit" class="btn btn-outline-danger btn-sm ml-1">
+                      Delete
+                    </button>
+                  </form>
                 </td>
               </tr>
             {% endfor %}

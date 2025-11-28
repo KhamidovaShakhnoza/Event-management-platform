@@ -38,46 +38,43 @@
     {{ event.description }}
   </p>
 
-  <div class="mt-3">
-    {% if not user.is_authenticated %}
-      <!-- not logged in -->
-      <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary">
-        Login to register
-      </a>
+  {# -------- REGISTRATION LOGIC -------- #}
 
-    {% elif user.role != 'user' %}
-      <!-- admin or other roles -->
-      <button class="btn btn-outline-secondary" disabled>
-        Only users can register
-      </button>
+  {% if not user.is_authenticated %}
+    <!-- Not logged in -->
+    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary">
+      Login to register
+    </a>
+
+  {% elif user.role != 'user' %}
+    <!-- Logged in, but not a normal user (e.g. admin) -->
+    <button class="btn btn-outline-secondary" disabled>
+      Only users can register
+    </button>
+
+  {% else %}
+    <!-- Logged in AND role == 'user' -->
+    {% if already_booked %}
+      <p class="text-muted mb-2">You are already registered for this event.</p>
+
+      <form
+        method="POST"
+        action="{{ url_for('views.cancel_booking', event_id=event.id) }}"
+        onsubmit="return confirm('Cancel your booking for this event?');"
+      >
+        <button type="submit" class="btn btn-outline-danger">
+          Cancel booking
+        </button>
+      </form>
 
     {% else %}
-      {% if already_booked %}
-        <!-- already registered -->
-        <p class="text-muted mb-2">
-          You are already registered for this event.
-        </p>
-
-        <form
-          method="POST"
-          action="{{ url_for('views.cancel_booking', event_id=event.id) }}"
-          onsubmit="return confirm('Cancel your booking for this event?');"
-        >
-          <button type="submit" class="btn btn-outline-danger">
-            Cancel booking
-          </button>
-        </form>
-
-      {% else %}
-        <!-- not registered yet -->
-        <form method="POST" action="{{ url_for('views.book_event', event_id=event.id) }}">
-          <button type="submit" class="btn btn-outline-primary">
-            Register
-          </button>
-        </form>
-      {% endif %}
+      <form method="POST" action="{{ url_for('views.book_event', event_id=event.id) }}">
+        <button type="submit" class="btn btn-outline-primary">
+          Register
+        </button>
+      </form>
     {% endif %}
-  </div>
+  {% endif %}
 
 </div>
 

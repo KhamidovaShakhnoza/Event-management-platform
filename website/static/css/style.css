@@ -148,7 +148,7 @@ body {
 /* HERO SECTION — make banner style */
 .hero-img {
     width: 100%;
-    height: 400px;         /* <-- makes it shorter vertically */
+    height: 500px;         /* <-- makes it shorter vertically */
     object-fit: cover;     /* keeps image centered & nice */
     object-position: center;
     border-radius: 16px;

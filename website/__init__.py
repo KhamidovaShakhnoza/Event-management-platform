@@ -16,6 +16,14 @@ def create_app():
         "mysql+pymysql://root:root@localhost/event_management"
     )
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+    BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+
+    # folder: website/static/uploads
+    UPLOAD_FOLDER = os.path.join(BASE_DIR, "static", "uploads")
+    os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
+    app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+    app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # 5 MB max file size
 
     db.init_app(app)
     # --- NEW: upload settings ---

@@ -19,7 +19,7 @@ def create_event():
     # only admins can create events
     if current_user.role != "admin":
         flash("Only admins can create events.", category="error")
-        return redirect(url_for("views.events_list"))
+        return redirect(url_for("views.home"))
 
     if request.method == "POST":
         title = request.form.get("title")
@@ -29,52 +29,54 @@ def create_event():
         time_str = request.form.get("time")
         category = request.form.get("category")
 
-        # ---------- handle uploaded image ----------
-        image_file = request.files.get("image_file")
-        image_url_text = request.form.get("image_url")
-        final_image_value = None# path we will store in DB, relative to /static
+        # ---------- image upload ----------
+        file = request.files.get("image")
+        image_path = None
 
-        if image_file and image_file.filename:
-            if allowed_file(image_file.filename):
-                filename = secure_filename(image_file.filename)
-                save_path = os.path.join(current_app.config["UPLOAD_FOLDER"], filename)
-                image_file.save(save_path)
+        if file and file.filename:
+            if allowed_file(file.filename):
+                filename = secure_filename(file.filename)
+                save_path = os.path.join(
+                    current_app.config["UPLOAD_FOLDER"], filename
+                )
+                file.save(save_path)
 
-                # store path relative to /static
-                final_image_value = f"uploads/{filename}"
+                # store path relative to static/
+                image_path = f"uploads/{filename}"
             else:
                 flash("Image must be PNG, JPG, JPEG or GIF.", category="error")
                 return render_template("create_event.html", user=current_user)
+        # ----------------------------------
 
-            # 2) if no file but URL typed – fallback to URL
-        elif image_url_text:
-            final_image_value = image_url_text.strip()
-
-            # simple validation
+        # simple validation
         if not title or not description or not location or not date_str or not time_str:
             flash("Please fill in all required fields.", category="error")
-        else:
-            try:
-                date = datetime.strptime(date_str, "%Y-%m-%d").date()
-                time = datetime.strptime(time_str, "%H:%M").time()
-            except ValueError:
-                flash("Invalid date or time format.", category="error")
-            else:
-                new_event = Event(
-                    title=title,
-                    description=description,
-                    location=location,
-                    date=date,
-                    time=time,
-                    category=category,
-                    image_url=final_image_value,  # may be None
-                    creator_id=current_user.id,
-                )
-                db.session.add(new_event)
-                db.session.commit()
-                flash("Event created successfully!", category="success")
-                return redirect(url_for("views.profile"))
+            return render_template("create_event.html", user=current_user)
 
+        try:
+            date = datetime.strptime(date_str, "%Y-%m-%d").date()
+            time = datetime.strptime(time_str, "%H:%M").time()
+        except ValueError:
+            flash("Invalid date or time format.", category="error")
+            return render_template("create_event.html", user=current_user)
+
+        new_event = Event(
+            title=title,
+            description=description,
+            location=location,
+            date=date,
+            time=time,
+            category=category,
+            image_url=image_path,  # can be None
+            creator_id=current_user.id,
+        )
+
+        db.session.add(new_event)
+        db.session.commit()
+        flash("Event created successfully!", category="success")
+        return redirect(url_for("views.profile"))
+
+    # GET
     return render_template("create_event.html", user=current_user)
 
 # HOME PAGE – visible for everyone
@@ -157,6 +159,91 @@ def book_event(event_id):
 
     flash("Event booked successfully!", "success")
     return redirect(url_for('views.profile'))
+
+@views.route("/event/<int:event_id>/edit", methods=["GET", "POST"])
+@login_required
+def edit_event(event_id):
+    event = Event.query.get_or_404(event_id)
+
+    # only the admin who created this event can edit it
+    if current_user.role != "admin" or event.creator_id != current_user.id:
+        flash("You are not allowed to edit this event.", category="error")
+        return redirect(url_for("views.profile"))
+
+    if request.method == "POST":
+        title = request.form.get("title")
+        description = request.form.get("description")
+        location = request.form.get("location")
+        date_str = request.form.get("date")
+        time_str = request.form.get("time")
+        category = request.form.get("category")
+
+        # ---------- image upload (optional change) ----------
+        file = request.files.get("image")
+        if file and file.filename:
+            if allowed_file(file.filename):
+                filename = secure_filename(file.filename)
+                save_path = os.path.join(
+                    current_app.config["UPLOAD_FOLDER"], filename
+                )
+                file.save(save_path)
+
+                # replace old image path
+                event.image_url = f"uploads/{filename}"
+            else:
+                flash("Image must be PNG, JPG, JPEG or GIF.", category="error")
+                return render_template(
+                    "edit_event.html", user=current_user, event=event
+                )
+        # ----------------------------------------------------
+
+        if not title or not description or not location or not date_str or not time_str:
+            flash("Please fill in all required fields.", category="error")
+            return render_template(
+                "edit_event.html", user=current_user, event=event
+            )
+
+        try:
+            event.date = datetime.strptime(date_str, "%Y-%m-%d").date()
+            event.time = datetime.strptime(time_str, "%H:%M").time()
+        except ValueError:
+            flash("Invalid date or time format.", category="error")
+            return render_template(
+                "edit_event.html", user=current_user, event=event
+            )
+
+        # update text fields
+        event.title = title
+        event.description = description
+        event.location = location
+        event.category = category
+
+        db.session.commit()
+        flash("Event updated successfully!", category="success")
+        return redirect(url_for("views.profile"))
+
+    # GET – pre-fill form
+    return render_template("edit_event.html", user=current_user, event=event)
+
+
+# DELETE EVENT (admin, only own events)
+@views.route('/event/<int:event_id>/delete', methods=['POST'])
+@login_required
+def delete_event(event_id):
+    event = Event.query.get_or_404(event_id)
+
+    if current_user.role != 'admin' or event.creator_id != current_user.id:
+        flash("You can delete only your own events.", "error")
+        return redirect(url_for('views.event_detail', event_id=event.id))
+
+    # remove registrations for this event too
+    Registration.query.filter_by(event_id=event.id).delete()
+
+    db.session.delete(event)
+    db.session.commit()
+    flash("Event deleted.", "success")
+    return redirect(url_for('views.profile'))
+
 
 # PROFILE PAGE – only for logged-in users
 @views.route("/profile")
