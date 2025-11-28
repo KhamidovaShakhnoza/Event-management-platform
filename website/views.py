@@ -1,37 +1,213 @@
-from flask import Blueprint, render_template, request, flash, jsonify
+import os
+from flask import Blueprint, render_template, request, flash, redirect, url_for, current_app
+from werkzeug.utils import secure_filename
 from flask_login import login_required, current_user
-from .models import Note
 from . import db
-import json
+from .models import Event, Registration
+from datetime import datetime
+
 
 views = Blueprint('views', __name__)
+ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif"}
 
+def allowed_file(filename: str) -> bool:
+    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
-@views.route('/', methods=['GET', 'POST'])
+@views.route("/create-event", methods=["GET", "POST"])
 @login_required
-def home():
-    if request.method == 'POST':
-        note = request.form.get('note')#Gets the note from the HTML
+def create_event():
+    # only admins can create events
+    if current_user.role != "admin":
+        flash("Only admins can create events.", category="error")
+        return redirect(url_for("views.events_list"))
 
-        if len(note) < 1:
-            flash('Note is too short!', category='error')
+    if request.method == "POST":
+        title = request.form.get("title")
+        description = request.form.get("description")
+        location = request.form.get("location")
+        date_str = request.form.get("date")
+        time_str = request.form.get("time")
+        category = request.form.get("category")
+
+        # ---------- handle uploaded image ----------
+        image_file = request.files.get("image_file")
+        image_url_text = request.form.get("image_url")
+        final_image_value = None# path we will store in DB, relative to /static
+
+        if image_file and image_file.filename:
+            if allowed_file(image_file.filename):
+                filename = secure_filename(image_file.filename)
+                save_path = os.path.join(current_app.config["UPLOAD_FOLDER"], filename)
+                image_file.save(save_path)
+
+                # store path relative to /static
+                final_image_value = f"uploads/{filename}"
+            else:
+                flash("Image must be PNG, JPG, JPEG or GIF.", category="error")
+                return render_template("create_event.html", user=current_user)
+
+            # 2) if no file but URL typed – fallback to URL
+        elif image_url_text:
+            final_image_value = image_url_text.strip()
+
+            # simple validation
+        if not title or not description or not location or not date_str or not time_str:
+            flash("Please fill in all required fields.", category="error")
         else:
-            new_note = Note(data=note, user_id=current_user.id)  #providing the schema for the note
-            db.session.add(new_note) #adding the note to the database
-            db.session.commit()
-            flash('Note added!', category='success')
+            try:
+                date = datetime.strptime(date_str, "%Y-%m-%d").date()
+                time = datetime.strptime(time_str, "%H:%M").time()
+            except ValueError:
+                flash("Invalid date or time format.", category="error")
+            else:
+                new_event = Event(
+                    title=title,
+                    description=description,
+                    location=location,
+                    date=date,
+                    time=time,
+                    category=category,
+                    image_url=final_image_value,  # may be None
+                    creator_id=current_user.id,
+                )
+                db.session.add(new_event)
+                db.session.commit()
+                flash("Event created successfully!", category="success")
+                return redirect(url_for("views.profile"))
 
-    return render_template("home.html", user=current_user)
+    return render_template("create_event.html", user=current_user)
+
+# HOME PAGE – visible for everyone
+@views.route('/')
+def home():
+    # take 3 nearest events by date/time
+    latest_events = (
+        Event.query
+        .order_by(Event.date, Event.time)
+        .limit(3)
+        .all()
+    )
+
+    return render_template(
+        "home.html",
+        user=current_user,
+        latest_events=latest_events,
+    )
+
+# ALL EVENTS (user side)
+@views.route('/events')
+def events_list():
+    query = request.args.get('q', '').strip()
+
+    if query:
+        events = Event.query.filter(Event.title.ilike(f"%{query}%")).all()
+    else:
+        events = Event.query.all()
+
+    return render_template('events.html', events=events, user=current_user)
 
 
-@views.route('/delete-note', methods=['POST'])
-def delete_note():
-    note = json.loads(request.data) # this function expects a JSON from the INDEX.js file
-    noteId = note['noteId']
-    note = Note.query.get(noteId)
-    if note:
-        if note.user_id == current_user.id:
-            db.session.delete(note)
-            db.session.commit()
+# SINGLE EVENT DETAILS
+@views.route('/event/<int:event_id>')
+def event_detail(event_id):
+    event = Event.query.get_or_404(event_id)
 
-    return jsonify({})
+    # check if current user already booked this
+    already_booked = False
+    if current_user.is_authenticated:
+        reg = Registration.query.filter_by(
+            user_id=current_user.id, event_id=event.id
+        ).first()
+        if reg:
+            already_booked = True
+
+    return render_template(
+        'event_detail.html',
+        event=event,
+        already_booked=already_booked,
+        user=current_user
+    )
+
+
+# BOOK EVENT (only users, not admins)
+@views.route('/event/<int:event_id>/book', methods=['POST'])
+@login_required
+def book_event(event_id):
+    event = Event.query.get_or_404(event_id)
+
+    # only normal users can book
+    if current_user.role != 'user':
+        flash("Only users can book events.", "error")
+        return redirect(url_for('views.event_detail', event_id=event.id))
+
+    # check if already booked
+    existing = Registration.query.filter_by(
+        user_id=current_user.id,
+        event_id=event.id
+    ).first()
+
+    if existing:
+        flash("You already booked this event.", "error")
+        return redirect(url_for('views.event_detail', event_id=event.id))
+
+    # create booking
+    booking = Registration(user_id=current_user.id, event_id=event.id)
+    db.session.add(booking)
+    db.session.commit()
+
+    flash("Event booked successfully!", "success")
+    return redirect(url_for('views.profile'))
+
+# PROFILE PAGE – only for logged-in users
+@views.route("/profile")
+@login_required
+def profile():
+    if current_user.role == "admin":
+        admin_events = (
+            Event.query
+            .filter_by(creator_id=current_user.id)
+            .order_by(Event.date, Event.time)
+            .all()
+        )
+        return render_template(
+            "profile.html",
+            user=current_user,
+            events=admin_events,
+            bookings=None,     # later for users
+        )
+    else:
+        # Normal user – show events they have booked
+        booked_events = (
+            Event.query
+            .join(Registration, Registration.event_id == Event.id)
+            .filter(Registration.user_id == current_user.id)
+            .order_by(Event.date, Event.time)
+            .all()
+        )
+        return render_template(
+            "profile.html",
+            user=current_user,
+            events=None,  # admin-only
+            booked_events=booked_events,
+        )
+# CANCEL BOOKING (only for logged-in users)
+@views.route('/event/<int:event_id>/cancel', methods=['POST'])
+@login_required
+def cancel_booking(event_id):
+    event = Event.query.get_or_404(event_id)
+
+    # find this user's registration for this event
+    reg = Registration.query.filter_by(
+        user_id=current_user.id,
+        event_id=event.id
+    ).first()
+
+    if not reg:
+        flash("You don't have a booking for this event.", "error")
+        return redirect(url_for('views.event_detail', event_id=event.id))
+
+    db.session.delete(reg)
+    db.session.commit()
+
+    flash("Your booking was cancelled.", "success")
+    return redirect(url_for('views.profile'))

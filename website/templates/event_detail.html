@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }} - Pevent{% endblock %}
+
+{% block content %}
+
+<div class="pevent-event-detail">
+
+  {# IMAGE ON TOP #}
+  {% if event.image_url %}
+    {% if event.image_url.startswith('http') %}
+      <img src="{{ event.image_url }}"
+           alt="{{ event.title }}"
+           class="pevent-event-image-detail">
+    {% else %}
+      <img src="{{ url_for('static', filename=event.image_url) }}"
+           alt="{{ event.title }}"
+           class="pevent-event-image-detail">
+    {% endif %}
+  {% endif %}
+
+  <h3 class="mb-2">{{ event.title }}</h3>
+
+  <p class="text-muted small mb-1">
+    {{ event.date }}
+    {% if event.time %}
+      • {{ event.time.strftime('%H:%M') }}
+    {% endif %}
+    • {{ event.location }}
+  </p>
+
+  {% if event.category %}
+    <p class="text-muted small mb-2">
+      {{ event.category }}
+    </p>
+  {% endif %}
+
+  <p class="mb-4">
+    {{ event.description }}
+  </p>
+
+  <div class="mt-3">
+    {% if not user.is_authenticated %}
+      <!-- not logged in -->
+      <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary">
+        Login to register
+      </a>
+
+    {% elif user.role != 'user' %}
+      <!-- admin or other roles -->
+      <button class="btn btn-outline-secondary" disabled>
+        Only users can register
+      </button>
+
+    {% else %}
+      {% if already_booked %}
+        <!-- already registered -->
+        <p class="text-muted mb-2">
+          You are already registered for this event.
+        </p>
+
+        <form
+          method="POST"
+          action="{{ url_for('views.cancel_booking', event_id=event.id) }}"
+          onsubmit="return confirm('Cancel your booking for this event?');"
+        >
+          <button type="submit" class="btn btn-outline-danger">
+            Cancel booking
+          </button>
+        </form>
+
+      {% else %}
+        <!-- not registered yet -->
+        <form method="POST" action="{{ url_for('views.book_event', event_id=event.id) }}">
+          <button type="submit" class="btn btn-outline-primary">
+            Register
+          </button>
+        </form>
+      {% endif %}
+    {% endif %}
+  </div>
+
+</div>
+
+{% endblock %}

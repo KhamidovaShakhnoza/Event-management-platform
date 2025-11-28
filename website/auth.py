@@ -1,13 +1,14 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for
 from .models import User
 from werkzeug.security import generate_password_hash, check_password_hash
-from . import db   ##means from __init__.py import db
+from . import db   # from __init__.py import db
 from flask_login import login_user, login_required, logout_user, current_user
 
 
 auth = Blueprint('auth', __name__)
 
 
+# ---------- LOGIN ----------
 @auth.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
@@ -28,6 +29,7 @@ def login():
     return render_template("login.html", user=current_user)
 
 
+# ---------- LOGOUT ----------
 @auth.route('/logout')
 @login_required
 def logout():
@@ -35,8 +37,19 @@ def logout():
     return redirect(url_for('auth.login'))
 
 
+# ---------- CHOOSE ROLE (before sign up) ----------
+@auth.route('/choose-role')
+def choose_role():
+    # simple page where user selects "user" or "admin"
+    return render_template("choose_role.html", user=current_user)
+
+
+# ---------- SIGN UP ----------
 @auth.route('/sign-up', methods=['GET', 'POST'])
 def sign_up():
+    # read role from query string (?role=user or ?role=admin)
+    role = request.args.get('role', 'user')
+
     if request.method == 'POST':
         email = request.form.get('email')
         first_name = request.form.get('firstName')
@@ -51,16 +64,23 @@ def sign_up():
         elif len(first_name) < 2:
             flash('First name must be greater than 1 character.', category='error')
         elif password1 != password2:
-            flash('Passwords don\'t match.', category='error')
+            flash("Passwords don't match.", category='error')
         elif len(password1) < 7:
             flash('Password must be at least 7 characters.', category='error')
         else:
-            new_user = User(email=email, first_name=first_name, password=generate_password_hash(
-                password1, method='pbkdf2:sha256'))
+            new_user = User(
+                email=email,
+                first_name=first_name,
+                role=role,  # 'user' or 'admin' from query string
+                password=generate_password_hash(password1, method='pbkdf2:sha256')
+            )
+
+
             db.session.add(new_user)
             db.session.commit()
             login_user(new_user, remember=True)
             flash('Account created!', category='success')
             return redirect(url_for('views.home'))
 
-    return render_template("sign_up.html", user=current_user)
+    # pass role to template so it can show "Sign up as Admin/User"
+    return render_template("sign_up.html", user=current_user, role=role)

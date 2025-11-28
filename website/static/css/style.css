@@ -1,6 +1,5 @@
 /* ===== Pevent Planner – light pink student theme ===== */
 
-/* whole page */
 body {
     background-color: #fff7fb;
     font-family: system-ui, Arial, sans-serif;
@@ -11,29 +10,52 @@ body {
 .pevent-navbar {
     background-color: #ffffff;
     border-bottom: 1px solid #f9a8d4;
+    padding-top: 0.15rem;   /* thinner navbar */
+    padding-bottom: 0.15rem;
 }
 
-/* logo + brand area */
-.pevent-navbar .navbar-brand {
-    padding-top: 0.25rem;
-    padding-bottom: 0.25rem;
-}
-
-/* control logo image size */
+/* logo a bit smaller */
 .pevent-navbar .navbar-brand img {
-    height: 60px;           /* change 60 → 50 or 70 if you want smaller/bigger */
-    display: block;
+    width: 150px;           /* was 200–230, now slightly smaller */
+    height: auto;
 }
 
-/* links in navbar */
+/* nav links */
 .pevent-navbar .nav-link {
     color: #4b5563;
-    font-size: 0.95rem;
     font-weight: 500;
 }
 
 .pevent-navbar .nav-link:hover {
     color: #ec4899;
+}
+
+/* SEARCH with lupa icon */
+.pevent-search-wrapper {
+    position: relative;
+    max-width: 420px;       /* longer search bar */
+}
+
+.pevent-search-input {
+    border-radius: 999px;
+    padding: 6px 14px 6px 34px;   /* extra left padding for icon */
+    border: 1px solid #f9a8d4;
+    outline: none;
+    width: 100%;
+}
+
+.pevent-search-input:focus {
+    border-color: #ec4899;
+    box-shadow: 0 0 5px rgba(236, 72, 153, 0.4);
+}
+
+.pevent-search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #ec4899;
+    font-size: 14px;
 }
 
 /* fix mobile toggler color */
@@ -63,7 +85,7 @@ body {
     color: white;
 }
 
-/* CARD STYLE WE WILL USE FOR EVENTS */
+/* EVENT CARD STYLE */
 .pevent-card {
     background-color: #ffffff;
     border: 1px solid #f9e3f4;
@@ -76,3 +98,76 @@ body {
     transform: translateY(-3px);
     transition: transform 0.15s ease;
 }
+.pevent-event-image {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 16px;
+}
+
+.pevent-event-image-lg {
+    width: 100%;
+    max-height: 320px;
+    object-fit: cover;
+    border-radius: 16px;
+}
+
+.pevent-event-placeholder,
+.pevent-event-placeholder-lg {
+    width: 100%;
+    background-color: #ffe4f0;
+    border-radius: 16px;
+}
+
+.pevent-event-placeholder { height: 180px; }
+.pevent-event-placeholder-lg { height: 320px; }
+.pevent-event-thumb {
+    max-width: 280px;
+    flex-shrink: 0;
+}
+
+.pevent-event-thumb .event-card-img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 14px;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+}
+.pevent-event-detail {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.event-detail-img {
+    border-radius: 18px;
+    max-height: 420px;
+    object-fit: cover;
+    width: 100%;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.12);
+}
+/* HERO SECTION — make banner style */
+.hero-img {
+    width: 100%;
+    height: 400px;         /* <-- makes it shorter vertically */
+    object-fit: cover;     /* keeps image centered & nice */
+    object-position: center;
+    border-radius: 16px;
+    margin-bottom: 25px;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+}
+
+/* Extra: reduce empty space around hero */
+.pevent-hero {
+    margin-top: -10px;
+}
+/* Event detail image – keep it sharp, not over-stretched */
+.pevent-event-image-detail {
+    display: block;
+    max-width: 1000px;     /* don't make it wider than this */
+    width: 100%;           /* responsive inside that max width */
+    margin: 0 auto 24px;   /* center + space below */
+    border-radius: 18px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.12);
+    object-fit: cover;     /* crop nicely if container is wider than image */
+}
+

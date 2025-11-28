@@ -2,124 +2,157 @@
 <html>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, shrink-to-fit=no"
+    />
+
+    <!-- Bootstrap 4 -->
     <link
       rel="stylesheet"
       href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css"
-      integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh"
       crossorigin="anonymous"
     />
+
+    <!-- Font Awesome (icons) -->
     <link
       rel="stylesheet"
       href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css"
       crossorigin="anonymous"
     />
-      <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
+    <!-- Your CSS -->
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
 
     <title>{% block title %}Pevent Planner{% endblock %}</title>
-
   </head>
   <body>
+
+    <!-- NAVBAR -->
     <nav class="navbar navbar-expand-lg pevent-navbar">
-  <div class="container-fluid">
-    <!-- LOGO ONLY -->
-    <a class="navbar-brand" href="/">
-      <img
-        src="{{ url_for('static', filename='img/logo.jpg') }}"
-        alt="Pevent logo"
-        style="height: 42px;"
-      />
-    </a>
+      <div class="container-fluid">
 
-    <!-- MOBILE TOGGLER (hamburger) -->
-    <button
-      class="navbar-toggler"
-      type="button"
-      data-toggle="collapse"
-      data-target="#navbar"
-      aria-controls="navbar"
-      aria-expanded="false"
-      aria-label="Toggle navigation"
-    >
-      <span class="navbar-toggler-icon"></span>
-    </button>
-
-    <!-- NAV LINKS -->
-    <div class="collapse navbar-collapse" id="navbar">
-      <!-- LEFT SIDE -->
-      <div class="navbar-nav mr-auto">
-        <a class="nav-item nav-link" id="events" href="/events">Events</a>
-      </div>
-
-      <!-- RIGHT SIDE -->
-      <div class="navbar-nav ml-auto">
-        {% if user.is_authenticated %}
-        <a class="nav-item nav-link" id="home" href="/">Home</a>
-        <a class="nav-item nav-link" id="logout" href="/logout">Logout</a>
-        {% else %}
-        <a class="nav-item nav-link" id="login" href="/login">Login</a>
-        <a
-          class="nav-item nav-link btn btn-sm btn-outline-primary ml-2"
-          id="signUp"
-          href="/choose-role"
-        >
-          Sign Up
+        <!-- Logo -->
+        <a class="navbar-brand" href="/">
+          <img
+            src="{{ url_for('static', filename='img/logo.jpg') }}"
+            alt="Pevent logo"
+          />
         </a>
-        {% endif %}
-      </div>
-    </div>
-  </div>
-</nav>
+
+        <!-- Mobile toggler -->
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-toggle="collapse"
+          data-target="#navbar"
+          aria-controls="navbar"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
 
 
+          <div class="collapse navbar-collapse" id="navbar">
 
-    {% with messages = get_flashed_messages(with_categories=true) %} {% if
-    messages %} {% for category, message in messages %} {% if category ==
-    'error' %}
-    <div class="alert alert-danger alter-dismissable fade show" role="alert">
-      {{ message }}
-      <button type="button" class="close" data-dismiss="alert">
-        <span aria-hidden="true">&times;</span>
-      </button>
-    </div>
+  <!-- LEFT SIDE LINKS -->
+  <div class="navbar-nav mr-auto">
+    {% if user.is_authenticated %}
+      {# if logged in and admin -> show Home; if normal user -> show Events #}
+      {% if user.role == 'admin' %}
+        <a class="nav-link pevent-nav-link" href="{{ url_for('views.home') }}">
+          Home
+        </a>
+      {% else %}
+        <a class="nav-link pevent-nav-link" href="{{ url_for('views.events_list') }}">
+          Events
+        </a>
+      {% endif %}
     {% else %}
-    <div class="alert alert-success alter-dismissable fade show" role="alert">
-      {{ message }}
-      <button type="button" class="close" data-dismiss="alert">
-        <span aria-hidden="true">&times;</span>
-      </button>
+      {# not logged in -> can still see Events page #}
+      <a class="nav-link pevent-nav-link" href="{{ url_for('views.events_list') }}">
+        Events
+      </a>
+    {% endif %}
+  </div>
+
+  <!-- SEARCH with lupa icon (same as before) -->
+  <form class="mx-auto my-2 my-lg-0" action="{{ url_for('views.events_list') }}" method="get">
+    <div class="pevent-search-wrapper">
+      <span class="fa fa-search pevent-search-icon"></span>
+      <input
+        class="form-control pevent-search-input"
+        type="text"
+        name="q"
+        placeholder="Search events"
+      />
     </div>
-    {% endif %} {% endfor %} {% endif %} {% endwith %}
+  </form>
 
-    <div class="container">{% block content %} {% endblock %}</div>
-    <script
-      src="https://code.jquery.com/jquery-3.2.1.slim.min.js"
-      integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN"
-      crossorigin="anonymous"
-    ></script>
-    <script
-      src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"
-      integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q"
-      crossorigin="anonymous"
-    ></script>
-    <script
-      src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"
-      integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl"
-      crossorigin="anonymous"
-    ></script>
+  <!-- RIGHT SIDE: auth / profile -->
+  <div class="navbar-nav ml-auto">
+    {% if user.is_authenticated %}
+      <!-- link with user's first name to profile -->
+      <a class="nav-link pevent-nav-profile" href="{{ url_for('views.profile') }}">
+        {{ user.first_name }}
+      </a>
+    {% else %}
+      <a class="nav-link pevent-nav-link" href="{{ url_for('auth.login') }}">
+        Login
+      </a>
+      <a class="nav-link pevent-signup-btn" href="{{ url_for('auth.choose_role') }}">
+        Sign Up
+      </a>
+    {% endif %}
+  </div>
 
-{% block javascript %}
-    <script type="text/javascript">
-      function deleteNote(noteId) {
-  fetch("/delete-note", {
-    method: "POST",
-    body: JSON.stringify({ noteId: noteId }),
-  }).then((_res) => {
-    window.location.href = "/";
-  });
-  }
-</script>
-{% endblock %}
+</div>
+
+      </div>
+    </nav>
+
+    <!-- FLASH MESSAGES -->
+    <div class="container mt-3">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div
+              class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show"
+              role="alert"
+            >
+              {{ message }}
+              <button type="button" class="close" data-dismiss="alert">
+                <span aria-hidden="true">&times;</span>
+              </button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="py-4">
+      <div class="container">
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="py-3 pevent-footer">
+      <div class="container text-center">
+        <small>&copy; 2025 Pevent Planner. All rights reserved.</small>
+      </div>
+    </footer>
+
+    <!-- JS -->
+    <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+
+    {% block javascript %}{% endblock %}
   </body>
 </html>

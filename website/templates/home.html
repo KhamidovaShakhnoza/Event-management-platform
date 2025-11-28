@@ -1,21 +1,81 @@
-{% extends "base.html" %} {% block title %}Home{% endblock %} {% block content
-%}
-<h1 align="center">Notes</h1>
-<ul class="list-group list-group-flush" id="notes">
-  {% for note in user.notes %}
-  <li class="list-group-item">
-    {{ note.data }}
-    <button type="button" class="close" onClick="deleteNote({{ note.id }})">
-      <span aria-hidden="true">&times;</span>
-    </button>
-  </li>
-  {% endfor %}
-</ul>
-<form method="POST">
-  <textarea name="note" id="note" class="form-control"></textarea>
-  <br />
-  <div align="center">
-    <button type="submit" class="btn btn-primary">Add Note</button>
-  </div>
-</form>
+{% extends "base.html" %}
+{% block title %}Home - Pevent{% endblock %}
+
+{% block content %}
+
+<!-- HERO IMAGE -->
+<div class="text-center mb-5">
+  <img
+    src="{{ url_for('static', filename='img/hero_event.jpg') }}"
+    alt="People celebrating at a meeting"
+    class="hero-img"
+  />
+</div>
+
+<!-- HERO TEXT + CTA -->
+<div class="text-center mb-5">
+  <h1 class="pevent-hero-title">Find. Book. Enjoy.</h1>
+  <p class="pevent-hero-subtitle">
+    Your journey to amazing events starts here.
+  </p>
+
+  {% if user.is_authenticated and user.role == 'admin' %}
+    <!-- ADMIN CTA: create event -->
+    <a
+      href="{{ url_for('views.create_event') }}"
+      class="btn btn-outline-primary pevent-cta-btn"
+    >
+      + Create a new event
+    </a>
+  {% else %}
+    <!-- NORMAL USER / GUEST CTA: book event -->
+    <a
+  href="{{ url_for('views.events_list') }}"
+  class="btn btn-outline-primary btn-lg"
+  style="font-weight:600;"
+>
+  Browse all events
+</a>
+
+  {% endif %}
+</div>
+
+{# ONLY show "Latest Events" for normal users/guests, not admins #}
+{% if not (user.is_authenticated and user.role == 'admin') %}
+  <section class="mb-5">
+    <h2 class="pevent-section-title">Latest Events</h2>
+
+    {% if latest_events %}
+      <div class="row">
+        {% for event in latest_events %}
+          <div class="col-md-4 mb-4">
+            <div class="pevent-card h-100">
+              <h4>{{ event.title }}</h4>
+
+              <p class="text-muted small mb-1">
+                {{ event.date.strftime('%B %d') }}
+                {% if event.location %}
+                  • {{ event.location }}
+                {% endif %}
+              </p>
+
+              <p class="mb-3">
+                {{ event.description[:120] }}{% if event.description|length > 120 %}...{% endif %}
+              </p>
+
+              <a href="{{ url_for('views.events_list') }}" class="btn btn-outline-primary btn-sm">
+                View details
+              </a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-muted small mt-3">
+        There are no events yet. Check back soon!
+      </p>
+    {% endif %}
+  </section>
+{% endif %}
+
 {% endblock %}

@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}My Profile - Pevent{% endblock %}
+
+{% block content %}
+
+<div class="row">
+  <!-- Left: basic user info + logout -->
+  <div class="col-md-4 mb-4">
+    <div class="pevent-card">
+      <h4 class="mb-1">
+        {{ user.first_name }}
+      </h4>
+      <p class="text-muted small mb-2">{{ user.email }}</p>
+
+      {% if user.role %}
+        <span class="badge badge-pill badge-info text-uppercase mb-2">
+          {{ user.role }}
+        </span>
+      {% endif %}
+
+      <hr />
+      <p class="text-muted small mb-2">
+        Manage your account and see your event activity.
+      </p>
+
+      <!-- Logout button -->
+      <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-primary btn-sm">
+        Logout
+      </a>
+    </div>
+  </div>
+
+  <!-- Right: activity depending on role -->
+  <div class="col-md-8">
+
+    {% if user.role == 'admin' %}
+
+      {# ================= ADMIN VIEW ================= #}
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0" style="color:#ec4899;">Events you created</h5>
+        <a href="{{ url_for('views.create_event') }}"
+           class="btn btn-outline-primary btn-sm"
+           style="font-weight:600;">
+          + Create new event
+        </a>
+      </div>
+
+      {% if events %}
+        <table class="table table-sm mt-3">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Date</th>
+              <th>Location</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for event in events %}
+              <tr>
+                <td>{{ event.title }}</td>
+                <td>
+                  {{ event.date }}
+                  {% if event.time %} {{ event.time.strftime('%H:%M') }}{% endif %}
+                </td>
+                <td>{{ event.location }}</td>
+                <td>
+                  <!-- placeholders for later edit/delete -->
+                  <a href="{{ url_for('views.event_detail', event_id=event.id) }}"
+                     class="btn btn-outline-primary btn-sm">
+                    View
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="pevent-card mt-3">
+          <p class="mb-1">You have not created any events yet.</p>
+          <p class="text-muted small mb-3">
+            When you create events, they will appear here so you can manage them.
+          </p>
+          <a href="{{ url_for('views.create_event') }}" class="btn btn-outline-primary btn-sm">
+            + Create your first event
+          </a>
+        </div>
+      {% endif %}
+
+    {% else %}
+
+      {# ================= USER VIEW ================= #}
+      <h5 style="color:#ec4899;" class="mb-3">Your Booked Events</h5>
+
+      {% if booked_events and booked_events|length > 0 %}
+        <ul class="list-group mt-2">
+          {% for event in booked_events %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <strong>{{ event.title }}</strong><br>
+                <span class="text-muted small">
+                  {{ event.date }}
+                  {% if event.time %} – {{ event.time.strftime('%H:%M') }}{% endif %}
+                  &middot; {{ event.location }}
+                </span>
+              </div>
+              <a
+                href="{{ url_for('views.event_detail', event_id=event.id) }}"
+                class="btn btn-outline-primary btn-sm"
+              >
+                View details
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="pevent-card mt-3">
+          <p class="mb-1">You have no bookings yet.</p>
+          <p class="text-muted small mb-0">
+            Browse the events page and register for something you like.
+          </p>
+        </div>
+      {% endif %}
+
+    {% endif %}
+
+  </div>
+</div>
+
+{% endblock %}
