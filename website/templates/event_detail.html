@@ -5,19 +5,24 @@
 
 <div class="pevent-event-detail">
 
-  {# IMAGE ON TOP #}
+  {# ================= IMAGE ================= #}
   {% if event.image_url %}
     {% if event.image_url.startswith('http') %}
-      <img src="{{ event.image_url }}"
-           alt="{{ event.title }}"
-           class="pevent-event-image-detail">
+      <img
+        src="{{ event.image_url }}"
+        alt="{{ event.title }}"
+        class="pevent-event-image-detail"
+      >
     {% else %}
-      <img src="{{ url_for('static', filename=event.image_url) }}"
-           alt="{{ event.title }}"
-           class="pevent-event-image-detail">
+      <img
+        src="{{ url_for('static', filename=event.image_url) }}"
+        alt="{{ event.title }}"
+        class="pevent-event-image-detail"
+      >
     {% endif %}
   {% endif %}
 
+  {# ================= INFO ================= #}
   <h3 class="mb-2">{{ event.title }}</h3>
 
   <p class="text-muted small mb-1">
@@ -38,24 +43,32 @@
     {{ event.description }}
   </p>
 
-  {# -------- REGISTRATION LOGIC -------- #}
+  {# ================= ACTIONS ================= #}
 
-  {% if not user.is_authenticated %}
+  {% if is_past_event %}
+    <!-- Past event -->
+    <button class="btn btn-outline-secondary" disabled>
+      Event has ended
+    </button>
+
+  {% elif not user.is_authenticated %}
     <!-- Not logged in -->
     <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary">
       Login to register
     </a>
 
   {% elif user.role != 'user' %}
-    <!-- Logged in, but not a normal user (e.g. admin) -->
+    <!-- Admin or other roles -->
     <button class="btn btn-outline-secondary" disabled>
       Only users can register
     </button>
 
   {% else %}
-    <!-- Logged in AND role == 'user' -->
+    <!-- Logged-in user -->
     {% if already_booked %}
-      <p class="text-muted mb-2">You are already registered for this event.</p>
+      <p class="text-muted mb-2">
+        You are already registered for this event.
+      </p>
 
       <form
         method="POST"
@@ -68,7 +81,10 @@
       </form>
 
     {% else %}
-      <form method="POST" action="{{ url_for('views.book_event', event_id=event.id) }}">
+      <form
+        method="POST"
+        action="{{ url_for('views.book_event', event_id=event.id) }}"
+      >
         <button type="submit" class="btn btn-outline-primary">
           Register
         </button>

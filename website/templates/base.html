@@ -14,21 +14,28 @@
       crossorigin="anonymous"
     />
 
-    <!-- Font Awesome (icons) -->
+    <!-- Font Awesome -->
     <link
       rel="stylesheet"
       href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css"
       crossorigin="anonymous"
     />
 
-    <!-- Your CSS -->
+    <!-- Custom CSS -->
     <link
       rel="stylesheet"
       href="{{ url_for('static', filename='css/style.css') }}"
     />
 
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+
     <title>{% block title %}Pevent Planner{% endblock %}</title>
   </head>
+
   <body>
 
     <!-- NAVBAR -->
@@ -36,101 +43,90 @@
       <div class="container-fluid">
 
         <!-- Logo -->
-        <a class="navbar-brand" href="/">
+        <a class="navbar-brand" href="{{ url_for('views.home') }}">
           <img
             src="{{ url_for('static', filename='img/logo.jpg') }}"
             alt="Pevent logo"
           />
         </a>
 
-        <!-- Mobile toggler -->
+        <!-- Mobile toggle -->
         <button
           class="navbar-toggler"
           type="button"
           data-toggle="collapse"
           data-target="#navbar"
-          aria-controls="navbar"
-          aria-expanded="false"
-          aria-label="Toggle navigation"
         >
           <span class="navbar-toggler-icon"></span>
         </button>
 
+        <div class="collapse navbar-collapse" id="navbar">
 
-          <div class="collapse navbar-collapse" id="navbar">
+          <!-- LEFT NAV -->
+          <div class="navbar-nav mr-auto">
 
-  <!-- LEFT SIDE LINKS -->
-  <div class="navbar-nav mr-auto">
-    {% if user.is_authenticated %}
-      {# if logged in and admin -> show Home; if normal user -> show Events #}
-      {% if user.role == 'admin' %}
-        <a class="nav-link pevent-nav-link" href="{{ url_for('views.home') }}">
-          Home
-        </a>
-      {% else %}
-        <a class="nav-link pevent-nav-link" href="{{ url_for('views.events_list') }}">
-          Events
-        </a>
-      {% endif %}
-    {% else %}
-      {# not logged in -> can still see Events page #}
-      <a class="nav-link pevent-nav-link" href="{{ url_for('views.events_list') }}">
-        Events
-      </a>
-    {% endif %}
-  </div>
+            <!-- HOME: always visible -->
+            <a class="nav-link pevent-nav-link" href="{{ url_for('views.home') }}">
+              Home
+            </a>
 
-  <!-- SEARCH with lupa icon (same as before) -->
-  <form class="mx-auto my-2 my-lg-0" action="{{ url_for('views.events_list') }}" method="get">
-    <div class="pevent-search-wrapper">
-      <span class="fa fa-search pevent-search-icon"></span>
-      <input
-        class="form-control pevent-search-input"
-        type="text"
-        name="q"
-        placeholder="Search events"
-      />
-    </div>
-  </form>
+            <!-- EVENTS: only users & guests -->
+            {% if not user.is_authenticated or user.role == 'user' %}
+              <a class="nav-link pevent-nav-link" href="{{ url_for('views.events_list') }}">
+                Events
+              </a>
+            {% endif %}
 
-  <!-- RIGHT SIDE: auth / profile -->
-  <div class="navbar-nav ml-auto">
-    {% if user.is_authenticated %}
-      <!-- link with user's first name to profile -->
-      <a class="nav-link pevent-nav-profile" href="{{ url_for('views.profile') }}">
-        {{ user.first_name }}
-      </a>
-    {% else %}
-      <a class="nav-link pevent-nav-link" href="{{ url_for('auth.login') }}">
-        Login
-      </a>
-      <a class="nav-link pevent-signup-btn" href="{{ url_for('auth.choose_role') }}">
-        Sign Up
-      </a>
-    {% endif %}
-  </div>
+          </div>
 
-</div>
+          <!-- SEARCH -->
+          <form
+            class="mx-auto my-2 my-lg-0"
+            action="{{ url_for('views.events_list') }}"
+            method="get"
+          >
+            <div class="pevent-search-wrapper">
+              <span class="fa fa-search pevent-search-icon"></span>
+              <input
+                class="form-control pevent-search-input"
+                type="text"
+                name="q"
+                placeholder="Search events"
+              />
+            </div>
+          </form>
 
+          <!-- RIGHT NAV -->
+          <div class="navbar-nav ml-auto">
+            {% if user.is_authenticated %}
+              <a class="nav-link pevent-nav-profile" href="{{ url_for('views.profile') }}">
+                {{ user.first_name }}
+              </a>
+            {% else %}
+              <a class="nav-link pevent-nav-link" href="{{ url_for('auth.login') }}">
+                Login
+              </a>
+              <a class="nav-link pevent-signup-btn" href="{{ url_for('auth.choose_role') }}">
+                Sign Up
+              </a>
+            {% endif %}
+          </div>
+
+        </div>
       </div>
     </nav>
 
     <!-- FLASH MESSAGES -->
     <div class="container mt-3">
       {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-          {% for category, message in messages %}
-            <div
-              class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show"
-              role="alert"
-            >
-              {{ message }}
-              <button type="button" class="close" data-dismiss="alert">
-                <span aria-hidden="true">&times;</span>
-              </button>
-            </div>
-          {% endfor %}
-        {% endif %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show">
+            {{ message }}
+            <button type="button" class="close" data-dismiss="alert">
+              <span>&times;</span>
+            </button>
+          </div>
+        {% endfor %}
       {% endwith %}
     </div>
 
@@ -142,9 +138,15 @@
     </main>
 
     <!-- FOOTER -->
-    <footer class="py-3 pevent-footer">
-      <div class="container text-center">
-        <small>&copy; 2025 Pevent Planner. All rights reserved.</small>
+    <footer class="pevent-footer">
+      <div class="container pevent-footer-inner">
+        <div>
+          <strong>Pevent Planner</strong>
+          <div class="pevent-footer-muted">Find. Book. Enjoy.</div>
+        </div>
+        <a class="pevent-footer-link" href="{{ url_for('views.events_list') }}">
+          Browse events
+        </a>
       </div>
     </footer>
 

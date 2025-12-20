@@ -4,8 +4,7 @@ from werkzeug.utils import secure_filename
 from flask_login import login_required, current_user
 from . import db
 from .models import Event, Registration
-from datetime import datetime
-
+from datetime import datetime, date
 
 views = Blueprint('views', __name__)
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif"}
@@ -82,9 +81,11 @@ def create_event():
 # HOME PAGE – visible for everyone
 @views.route('/')
 def home():
-    # take 3 nearest events by date/time
+    today = date.today()
+
     latest_events = (
         Event.query
+        .filter(Event.date >= today)
         .order_by(Event.date, Event.time)
         .limit(3)
         .all()
@@ -93,32 +94,44 @@ def home():
     return render_template(
         "home.html",
         user=current_user,
-        latest_events=latest_events,
+        latest_events=latest_events
     )
+
+
 
 # ALL EVENTS (user side)
 @views.route('/events')
 def events_list():
     query = request.args.get('q', '').strip()
+    today = date.today()
+
+    base_query = Event.query.filter(Event.date >= today)
 
     if query:
-        events = Event.query.filter(Event.title.ilike(f"%{query}%")).all()
+        events = base_query.filter(Event.title.ilike(f"%{query}%")).order_by(Event.date, Event.time).all()
     else:
-        events = Event.query.all()
+        events = base_query.order_by(Event.date, Event.time).all()
 
-    return render_template('events.html', events=events, user=current_user)
-
+    return render_template(
+        'events.html',
+        events=events,
+        user=current_user
+    )
 
 # SINGLE EVENT DETAILS
 @views.route('/event/<int:event_id>')
 def event_detail(event_id):
     event = Event.query.get_or_404(event_id)
 
-    # check if current user already booked this
+    # check if event is in the past
+    is_past_event = event.date < date.today()
+
+    # check if current user already booked this event
     already_booked = False
     if current_user.is_authenticated:
         reg = Registration.query.filter_by(
-            user_id=current_user.id, event_id=event.id
+            user_id=current_user.id,
+            event_id=event.id
         ).first()
         if reg:
             already_booked = True
@@ -127,6 +140,7 @@ def event_detail(event_id):
         'event_detail.html',
         event=event,
         already_booked=already_booked,
+        is_past_event=is_past_event,
         user=current_user
     )
 

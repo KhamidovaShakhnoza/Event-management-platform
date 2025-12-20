@@ -1,5 +1,3 @@
-/* ===== Pevent Planner – light pink student theme ===== */
-
 body {
     background-color: #fff7fb;
     font-family: system-ui, Arial, sans-serif;
@@ -10,13 +8,13 @@ body {
 .pevent-navbar {
     background-color: #ffffff;
     border-bottom: 1px solid #f9a8d4;
-    padding-top: 0.15rem;   /* thinner navbar */
+    padding-top: 0.15rem;
     padding-bottom: 0.15rem;
 }
 
-/* logo a bit smaller */
+/* LOGO */
 .pevent-navbar .navbar-brand img {
-    width: 150px;           /* was 200–230, now slightly smaller */
+    width: 150px;
     height: auto;
 }
 
@@ -30,15 +28,15 @@ body {
     color: #ec4899;
 }
 
-/* SEARCH with lupa icon */
+/* SEARCH */
 .pevent-search-wrapper {
     position: relative;
-    max-width: 420px;       /* longer search bar */
+    max-width: 420px;
 }
 
 .pevent-search-input {
     border-radius: 999px;
-    padding: 6px 14px 6px 34px;   /* extra left padding for icon */
+    padding: 6px 14px 6px 34px;
     border: 1px solid #f9a8d4;
     outline: none;
     width: 100%;
@@ -58,7 +56,7 @@ body {
     font-size: 14px;
 }
 
-/* fix mobile toggler color */
+/* toggler */
 .navbar-toggler {
     border-color: #f9a8d4;
 }
@@ -67,12 +65,6 @@ body {
     background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(236,72,153, 0.9)' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
 }
 
-/* FOOTER */
-.pevent-footer {
-    background-color: #ffffff;
-    border-top: 1px solid #f9a8d4;
-    color: #6b7280;
-}
 
 /* BUTTONS */
 .btn-outline-primary {
@@ -145,29 +137,108 @@ body {
     width: 100%;
     box-shadow: 0 14px 30px rgba(0, 0, 0, 0.12);
 }
-/* HERO SECTION — make banner style */
+/* HERO SECTION */
 .hero-img {
     width: 100%;
-    height: 500px;         /* <-- makes it shorter vertically */
-    object-fit: cover;     /* keeps image centered & nice */
+    height: 550px;
+    object-fit: cover;
     object-position: center;
     border-radius: 16px;
     margin-bottom: 25px;
     box-shadow: 0 15px 30px rgba(0,0,0,0.1);
 }
 
-/* Extra: reduce empty space around hero */
+
 .pevent-hero {
     margin-top: -10px;
 }
-/* Event detail image – keep it sharp, not over-stretched */
+
+
+.pevent-hero-subtitle {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.35rem;
+  font-weight: 400;
+  color: #6b6b6b;
+  letter-spacing: 0.6px;
+  line-height: 1.7;
+  margin-top: 12px;
+}
+
+.pevent-script-hero {
+  margin: 40px 0 50px;
+}
+
+.script-word {
+  font-family: 'Great Vibes', cursive;
+  font-size: 4.2rem;
+  color: #000;
+  margin: 0 12px;
+}
+
+.script-dot {
+  font-family: 'Great Vibes', cursive;
+  font-size: 3rem;
+  color: #000;
+  margin: 0 6px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .script-word {
+    font-size: 3rem;
+  }
+}
+
+/* Event detail image */
 .pevent-event-image-detail {
     display: block;
-    max-width: 1000px;     /* don't make it wider than this */
-    width: 100%;           /* responsive inside that max width */
-    margin: 0 auto 24px;   /* center + space below */
+    max-width: 1000px;
+    width: 100%;
+    margin: 0 auto 24px;
     border-radius: 18px;
     box-shadow: 0 18px 40px rgba(0, 0, 0, 0.12);
     object-fit: cover;     /* crop nicely if container is wider than image */
 }
+/* FOOTER */
 
+.pevent-footer {
+  border-top: 1px solid #f3b5d6;
+  background: #fff;
+  padding: 18px 0;
+  margin-top: 35px;
+  color: #6b7280;
+}
+
+.pevent-footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.pevent-footer-muted {
+  color: #8a8a8a;
+  font-size: 0.92rem;
+}
+
+.pevent-footer-dot {
+  color: #cfcfcf;
+  margin: 0 8px;
+}
+
+.pevent-footer-link {
+  color: #ec4899;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.pevent-footer-link:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .pevent-footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
