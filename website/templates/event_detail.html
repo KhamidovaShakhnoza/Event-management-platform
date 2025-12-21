@@ -5,7 +5,7 @@
 
 <div class="pevent-event-detail">
 
-  {# ================= IMAGE ================= #}
+  {# ========== EVENT IMAGE ========== #}
   {% if event.image_url %}
     {% if event.image_url.startswith('http') %}
       <img
@@ -22,7 +22,7 @@
     {% endif %}
   {% endif %}
 
-  {# ================= INFO ================= #}
+  {# ========== EVENT INFO ========== #}
   <h3 class="mb-2">{{ event.title }}</h3>
 
   <p class="text-muted small mb-1">
@@ -43,37 +43,36 @@
     {{ event.description }}
   </p>
 
-  {# ================= ACTIONS ================= #}
+  {# ========== ACTIONS ========== #}
 
   {% if is_past_event %}
-    <!-- Past event -->
     <button class="btn btn-outline-secondary" disabled>
-      Event has ended
+      This event has already ended
     </button>
 
   {% elif not user.is_authenticated %}
-    <!-- Not logged in -->
-    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary">
-      Login to register
+    <a
+      href="{{ url_for('auth.login') }}"
+      class="btn btn-outline-primary"
+    >
+      Log in to register
     </a>
 
   {% elif user.role != 'user' %}
-    <!-- Admin or other roles -->
     <button class="btn btn-outline-secondary" disabled>
       Only users can register
     </button>
 
   {% else %}
-    <!-- Logged-in user -->
     {% if already_booked %}
       <p class="text-muted mb-2">
-        You are already registered for this event.
+        You are registered for this event.
       </p>
 
       <form
         method="POST"
         action="{{ url_for('views.cancel_booking', event_id=event.id) }}"
-        onsubmit="return confirm('Cancel your booking for this event?');"
+        onsubmit="return confirm('Are you sure you want to cancel your booking?');"
       >
         <button type="submit" class="btn btn-outline-danger">
           Cancel booking

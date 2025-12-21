@@ -7,10 +7,12 @@
 <div class="text-center mb-5">
   <img
     src="{{ url_for('static', filename='img/hero_event.jpg') }}"
-    alt="People celebrating at a meeting"
+    alt="People enjoying an event together"
     class="hero-img"
   />
 </div>
+
+<!-- SCRIPT HERO TEXT -->
 <div class="text-center pevent-script-hero">
   <span class="script-word">Find</span>
   <span class="script-dot">·</span>
@@ -22,11 +24,11 @@
 <!-- HERO TEXT + CTA -->
 <div class="text-center mb-5">
   <p class="pevent-hero-subtitle">
-    Your journey to amazing events starts here.
+    Discover events that match your interests and create memories worth keeping.
   </p>
 
   {% if user.is_authenticated and user.role == 'admin' %}
-    <!-- ADMIN CTA: create event -->
+    <!-- ADMIN CTA -->
     <a
       href="{{ url_for('views.create_event') }}"
       class="btn btn-outline-primary pevent-cta-btn"
@@ -34,29 +36,29 @@
       + Create a new event
     </a>
   {% else %}
-    <!-- NORMAL USER / GUEST CTA: book event -->
+    <!-- USER / GUEST CTA -->
     <a
-  href="{{ url_for('views.events_list') }}"
-  class="btn btn-outline-primary btn-lg"
-  style="font-weight:600;"
->
-  Browse all events
-</a>
-
+      href="{{ url_for('views.events_list') }}"
+      class="btn btn-outline-primary btn-lg"
+      style="font-weight:600;"
+    >
+      Browse upcoming events
+    </a>
   {% endif %}
 </div>
 
-{# ONLY show "Latest Events" for normal users/guests, not admins #}
+{# Show latest events only for users and guests #}
 {% if not (user.is_authenticated and user.role == 'admin') %}
   <section class="mb-5">
-    <h2 class="pevent-section-title">Latest Events</h2>
+    <h2 class="pevent-section-title">Latest events</h2>
 
     {% if latest_events %}
       <div class="row">
         {% for event in latest_events %}
           <div class="col-md-4 mb-4">
             <div class="pevent-card h-100">
-              <h4>{{ event.title }}</h4>
+
+              <h4 class="mb-1">{{ event.title }}</h4>
 
               <p class="text-muted small mb-1">
                 {{ event.date.strftime('%B %d') }}
@@ -72,13 +74,14 @@
               <a href="{{ url_for('views.events_list') }}" class="btn btn-outline-primary btn-sm">
                 View details
               </a>
+
             </div>
           </div>
         {% endfor %}
       </div>
     {% else %}
       <p class="text-muted small mt-3">
-        There are no events yet. Check back soon!
+        No events are available at the moment. Please check again later.
       </p>
     {% endif %}
   </section>

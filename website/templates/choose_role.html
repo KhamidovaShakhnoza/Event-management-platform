@@ -4,38 +4,52 @@
 {% block content %}
 
 <div class="text-center mb-5">
-  <h2 style="color:#ec4899;">Create your Pevent account</h2>
-  <p class="text-muted">
-    Please choose how you want to use the platform.
-  </p>
+    <h2 style="color:#ec4899;">Create your Pevent account</h2>
+    <p class="text-muted mt-2">
+        Choose how you would like to use Pevent.
+    </p>
 </div>
 
 <div class="row justify-content-center">
-  <!-- USER / ATTENDEE -->
-  <div class="col-md-4 mb-4">
-    <div class="pevent-card text-center">
-      <h4 class="mb-2">User / Attendee</h4>
-      <p class="text-muted small mb-3">
-        Register for events, view your bookings and manage your tickets.
-      </p>
-      <a href="/sign-up?role=user" class="btn btn-outline-primary btn-sm">
-        Continue as User
-      </a>
-    </div>
-  </div>
 
-  <!-- ADMIN / ORGANIZER -->
-  <div class="col-md-4 mb-4">
-    <div class="pevent-card text-center">
-      <h4 class="mb-2">Admin / Organizer</h4>
-      <p class="text-muted small mb-3">
-        Create events, manage registrations and monitor attendance.
-      </p>
-      <a href="/sign-up?role=admin" class="btn btn-outline-primary btn-sm">
-        Continue as Admin
-      </a>
+    <!-- USER / ATTENDEE -->
+    <div class="col-md-4 mb-4">
+        <div class="pevent-card text-center h-100">
+            <h4 class="mb-2">User / Attendee</h4>
+
+            <p class="text-muted small mb-3">
+                Browse upcoming events, register easily and keep track of
+                your bookings in one place.
+            </p>
+
+            <a
+                href="/sign-up?role=user"
+                class="btn btn-outline-primary btn-sm"
+            >
+                Continue as User
+            </a>
+        </div>
     </div>
-  </div>
+
+    <!-- ADMIN / ORGANIZER -->
+    <div class="col-md-4 mb-4">
+        <div class="pevent-card text-center h-100">
+            <h4 class="mb-2">Admin / Organizer</h4>
+
+            <p class="text-muted small mb-3">
+                Create and manage events, update details and view
+                registrations from attendees.
+            </p>
+
+            <a
+                href="/sign-up?role=admin"
+                class="btn btn-outline-primary btn-sm"
+            >
+                Continue as Admin
+            </a>
+        </div>
+    </div>
+
 </div>
 
 {% endblock %}

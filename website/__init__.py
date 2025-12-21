@@ -8,6 +8,8 @@ db = SQLAlchemy()
 
 def create_app():
     app = Flask(__name__)
+
+    # basic app config
     app.config['SECRET_KEY'] = 'your-secret-key-here'
 
     # 🔹 MySQL connection string
@@ -29,12 +31,14 @@ def create_app():
     # --- NEW: upload settings ---
     upload_folder = os.path.join(app.root_path, 'static', 'uploads')
     os.makedirs(upload_folder, exist_ok=True)
+
     app.config['UPLOAD_FOLDER'] = upload_folder
     app.config['MAX_CONTENT_LENGTH'] = 2 * 1024 * 1024  # 2 MB
 
     # blueprints
     from .views import views
     from .auth import auth
+
     app.register_blueprint(views, url_prefix='/')
     app.register_blueprint(auth, url_prefix='/')
 

@@ -2,20 +2,25 @@ import os
 from flask import Blueprint, render_template, request, flash, redirect, url_for, current_app
 from werkzeug.utils import secure_filename
 from flask_login import login_required, current_user
+from werkzeug.utils import secure_filename
+
 from . import db
 from .models import Event, Registration
 from datetime import datetime, date
 
-views = Blueprint('views', __name__)
+views = Blueprint("views", __name__)
+
+# ---------------- CONFIG ----------------
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif"}
 
 def allowed_file(filename: str) -> bool:
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
+
+# ================= CREATE EVENT =================
 @views.route("/create-event", methods=["GET", "POST"])
 @login_required
 def create_event():
-    # only admins can create events
     if current_user.role != "admin":
         flash("Only admins can create events.", category="error")
         return redirect(url_for("views.home"))
@@ -28,9 +33,9 @@ def create_event():
         time_str = request.form.get("time")
         category = request.form.get("category")
 
-        # ---------- image upload ----------
-        file = request.files.get("image")
+        # ---- image upload (optional) ----
         image_path = None
+        file = request.files.get("image")
 
         if file and file.filename:
             if allowed_file(file.filename):
@@ -47,16 +52,16 @@ def create_event():
                 return render_template("create_event.html", user=current_user)
         # ----------------------------------
 
-        # simple validation
+        # ---- validation ----
         if not title or not description or not location or not date_str or not time_str:
-            flash("Please fill in all required fields.", category="error")
+            flash("Please fill in all required fields.", "error")
             return render_template("create_event.html", user=current_user)
 
         try:
             date = datetime.strptime(date_str, "%Y-%m-%d").date()
             time = datetime.strptime(time_str, "%H:%M").time()
         except ValueError:
-            flash("Invalid date or time format.", category="error")
+            flash("Invalid date or time.", "error")
             return render_template("create_event.html", user=current_user)
 
         new_event = Event(
@@ -66,16 +71,16 @@ def create_event():
             date=date,
             time=time,
             category=category,
-            image_url=image_path,  # can be None
+            image_url=image_path,
             creator_id=current_user.id,
         )
 
         db.session.add(new_event)
         db.session.commit()
-        flash("Event created successfully!", category="success")
+
+        flash("Event created successfully!", "success")
         return redirect(url_for("views.profile"))
 
-    # GET
     return render_template("create_event.html", user=current_user)
 
 # HOME PAGE – visible for everyone
@@ -98,12 +103,11 @@ def home():
     )
 
 
-
-# ALL EVENTS (user side)
-@views.route('/events')
+# ================= EVENTS LIST =================
+@views.route("/events")
 def events_list():
-    query = request.args.get('q', '').strip()
     today = date.today()
+    query = request.args.get("q", "").strip()
 
     base_query = Event.query.filter(Event.date >= today)
 
@@ -113,21 +117,20 @@ def events_list():
         events = base_query.order_by(Event.date, Event.time).all()
 
     return render_template(
-        'events.html',
+        "events.html",
         events=events,
         user=current_user
     )
 
-# SINGLE EVENT DETAILS
-@views.route('/event/<int:event_id>')
+
+# ================= EVENT DETAIL =================
+@views.route("/event/<int:event_id>")
 def event_detail(event_id):
     event = Event.query.get_or_404(event_id)
 
-    # check if event is in the past
     is_past_event = event.date < date.today()
-
-    # check if current user already booked this event
     already_booked = False
+
     if current_user.is_authenticated:
         reg = Registration.query.filter_by(
             user_id=current_user.id,
@@ -145,8 +148,8 @@ def event_detail(event_id):
     )
 
 
-# BOOK EVENT (only users, not admins)
-@views.route('/event/<int:event_id>/book', methods=['POST'])
+# ================= BOOK EVENT =================
+@views.route("/event/<int:event_id>/book", methods=["POST"])
 @login_required
 def book_event(event_id):
     event = Event.query.get_or_404(event_id)
@@ -164,7 +167,7 @@ def book_event(event_id):
 
     if existing:
         flash("You already booked this event.", "error")
-        return redirect(url_for('views.event_detail', event_id=event.id))
+        return redirect(url_for("views.event_detail", event_id=event.id))
 
     # create booking
     booking = Registration(user_id=current_user.id, event_id=event.id)
@@ -172,16 +175,17 @@ def book_event(event_id):
     db.session.commit()
 
     flash("Event booked successfully!", "success")
-    return redirect(url_for('views.profile'))
+    return redirect(url_for("views.profile"))
 
+
+# ================= EDIT EVENT =================
 @views.route("/event/<int:event_id>/edit", methods=["GET", "POST"])
 @login_required
 def edit_event(event_id):
     event = Event.query.get_or_404(event_id)
 
-    # only the admin who created this event can edit it
     if current_user.role != "admin" or event.creator_id != current_user.id:
-        flash("You are not allowed to edit this event.", category="error")
+        flash("You are not allowed to edit this event.", "error")
         return redirect(url_for("views.profile"))
 
     if request.method == "POST":
@@ -192,7 +196,6 @@ def edit_event(event_id):
         time_str = request.form.get("time")
         category = request.form.get("category")
 
-        # ---------- image upload (optional change) ----------
         file = request.files.get("image")
         if file and file.filename:
             if allowed_file(file.filename):
@@ -226,7 +229,6 @@ def edit_event(event_id):
                 "edit_event.html", user=current_user, event=event
             )
 
-        # update text fields
         event.title = title
         event.description = description
         event.location = location
@@ -236,12 +238,11 @@ def edit_event(event_id):
         flash("Event updated successfully!", category="success")
         return redirect(url_for("views.profile"))
 
-    # GET – pre-fill form
     return render_template("edit_event.html", user=current_user, event=event)
 
 
-# DELETE EVENT (admin, only own events)
-@views.route('/event/<int:event_id>/delete', methods=['POST'])
+# ================= DELETE EVENT =================
+@views.route("/event/<int:event_id>/delete", methods=["POST"])
 @login_required
 def delete_event(event_id):
     event = Event.query.get_or_404(event_id)
@@ -250,16 +251,15 @@ def delete_event(event_id):
         flash("You can delete only your own events.", "error")
         return redirect(url_for('views.event_detail', event_id=event.id))
 
-    # remove registrations for this event too
     Registration.query.filter_by(event_id=event.id).delete()
-
     db.session.delete(event)
     db.session.commit()
+
     flash("Event deleted.", "success")
-    return redirect(url_for('views.profile'))
+    return redirect(url_for("views.profile"))
 
 
-# PROFILE PAGE – only for logged-in users
+# ================= PROFILE =================
 @views.route("/profile")
 @login_required
 def profile():

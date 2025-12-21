@@ -3,117 +3,120 @@
 
 {% block content %}
 
-<h3 class="mb-4" style="color:#ec4899;">Create event</h3>
+<h3 class="mb-4" style="color:#ec4899;">Create a new event</h3>
 
 <div class="pevent-card">
-  <form
-    method="POST"
-    enctype="multipart/form-data"
-  >
-    <!-- TITLE -->
-    <div class="form-group">
-      <label for="title">Title *</label>
-      <input
-        type="text"
-        class="form-control"
-        id="title"
-        name="title"
-        placeholder="e.g. Painting workshop"
-        required
-      />
-    </div>
+    <form method="POST" enctype="multipart/form-data">
 
-    <!-- DESCRIPTION -->
-    <div class="form-group">
-      <label for="description">Description *</label>
-      <textarea
-        class="form-control"
-        id="description"
-        name="description"
-        rows="3"
-        placeholder="Tell people what this event is about..."
-        required
-      ></textarea>
-    </div>
+        <!-- TITLE -->
+        <div class="form-group">
+            <label for="title">Event title *</label>
+            <input
+                type="text"
+                class="form-control"
+                id="title"
+                name="title"
+                placeholder="Example: Painting workshop"
+                required
+            />
+        </div>
 
-    <div class="form-row">
-      <!-- DATE -->
-      <div class="form-group col-md-4">
-        <label for="date">Date *</label>
-        <input
-          type="date"
-          class="form-control"
-          id="date"
-          name="date"
-          required
-        />
-      </div>
+        <!-- DESCRIPTION -->
+        <div class="form-group">
+            <label for="description">Description *</label>
+            <textarea
+                class="form-control"
+                id="description"
+                name="description"
+                rows="3"
+                placeholder="Briefly describe what the event is about and what people can expect."
+                required
+            ></textarea>
+        </div>
 
-      <!-- TIME -->
-      <div class="form-group col-md-4">
-        <label for="time">Time *</label>
-        <input
-          type="time"
-          class="form-control"
-          id="time"
-          name="time"
-          required
-        />
-      </div>
+        <div class="form-row">
 
-      <!-- LOCATION -->
-      <div class="form-group col-md-4">
-        <label for="location">Location *</label>
-        <input
-          type="text"
-          class="form-control"
-          id="location"
-          name="location"
-          placeholder="Tashkent, Uzbekistan"
-          required
-        />
-      </div>
-    </div>
+            <!-- DATE -->
+            <div class="form-group col-md-4">
+                <label for="date">Date *</label>
+                <input
+                    type="date"
+                    class="form-control"
+                    id="date"
+                    name="date"
+                    required
+                />
+            </div>
 
-    <!-- CATEGORY -->
-    <div class="form-group">
-      <label for="category">Category (optional)</label>
-      <input
-        type="text"
-        class="form-control"
-        id="category"
-        name="category"
-        placeholder="e.g. Art, Music, Tech"
-      />
-    </div>
+            <!-- TIME -->
+            <div class="form-group col-md-4">
+                <label for="time">Time *</label>
+                <input
+                    type="time"
+                    class="form-control"
+                    id="time"
+                    name="time"
+                    required
+                />
+            </div>
 
-    <!-- IMAGE FILE -->
-    <div class="form-group">
-      <label for="image">Event image (optional)</label>
-      <input
-        type="file"
-        class="form-control-file"
-        id="image"
-        name="image"
-        accept="image/*"
-      />
-      <small class="form-text text-muted">
-        Upload a JPG, PNG or GIF. The image will appear on the event page and in the list.
-      </small>
-    </div>
+            <!-- LOCATION -->
+            <div class="form-group col-md-4">
+                <label for="location">Location *</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    id="location"
+                    name="location"
+                    placeholder="Tashkent, Uzbekistan"
+                    required
+                />
+            </div>
 
-    <div class="d-flex justify-content-end mt-4">
-      <a
-        href="{{ url_for('views.profile') }}"
-        class="btn btn-outline-secondary mr-2"
-      >
-        Cancel
-      </a>
-      <button type="submit" class="btn btn-outline-primary">
-        Create event
-      </button>
-    </div>
-  </form>
+        </div>
+
+        <!-- CATEGORY -->
+        <div class="form-group">
+            <label for="category">Category (optional)</label>
+            <input
+                type="text"
+                class="form-control"
+                id="category"
+                name="category"
+                placeholder="Art, Music, Technology, Education..."
+            />
+        </div>
+
+        <!-- IMAGE UPLOAD -->
+        <div class="form-group">
+            <label for="image">Event image (optional)</label>
+            <input
+                type="file"
+                class="form-control-file"
+                id="image"
+                name="image"
+                accept="image/*"
+            />
+            <small class="form-text text-muted">
+                Upload a JPG, PNG or GIF image. This image will be shown on the event page and in the events list.
+            </small>
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="d-flex justify-content-end mt-4">
+            <a
+                href="{{ url_for('views.profile') }}"
+                class="btn btn-outline-secondary mr-2"
+            >
+                Cancel
+            </a>
+
+            <button type="submit" class="btn btn-outline-primary">
+                Create event
+            </button>
+        </div>
+
+    </form>
 </div>
 
 {% endblock %}

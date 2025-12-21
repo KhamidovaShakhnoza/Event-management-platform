@@ -1,21 +1,22 @@
 {% extends "base.html" %}
-{% block title %}Sign Up{% endblock %}
+{% block title %}Sign Up - Pevent{% endblock %}
 
 {% block content %}
 
 <div class="row justify-content-center">
   <div class="col-md-6">
 
-    <!-- CARD -->
+    <!-- SIGN UP CARD -->
     <div class="pevent-card">
 
-      <!-- Role-based title -->
+      <!-- Dynamic title based on role -->
       <h3 class="text-center mb-3" style="color:#ec4899;">
         Sign up as {{ 'Admin' if role == 'admin' else 'User' }}
       </h3>
 
       <p class="text-center text-muted mb-4" style="font-size:14px;">
-        Create your Pevent account to start managing or booking events.
+        Create a Pevent account to start
+        {{ 'creating and managing events' if role == 'admin' else 'discovering and booking events' }}.
       </p>
 
       <!-- FORM -->
@@ -23,26 +24,26 @@
 
         <!-- Email -->
         <div class="form-group">
-          <label for="email" style="font-weight:500;">Email Address</label>
+          <label for="email">Email address</label>
           <input
             type="email"
             class="form-control"
             id="email"
             name="email"
-            placeholder="Enter email"
+            placeholder="example@email.com"
             required
           />
         </div>
 
         <!-- First name -->
         <div class="form-group">
-          <label for="firstName" style="font-weight:500;">First Name</label>
+          <label for="firstName">First name</label>
           <input
             type="text"
             class="form-control"
             id="firstName"
             name="firstName"
-            placeholder="Enter first name"
+            placeholder="Your first name"
             required
           />
         </div>
@@ -55,12 +56,12 @@
             class="form-control"
             id="password1"
             name="password1"
-            placeholder="Enter password"
+            placeholder="Create a password"
             required
           />
         </div>
 
-        <!-- Password confirm -->
+        <!-- Confirm password -->
         <div class="form-group">
           <label for="password2" style="font-weight:500;">Confirm Password</label>
           <input
@@ -68,11 +69,12 @@
             class="form-control"
             id="password2"
             name="password2"
-            placeholder="Confirm password"
+            placeholder="Repeat your password"
             required
           />
         </div>
 
+        <!-- SUBMIT -->
         <div class="text-center mt-4">
           <button type="submit" class="btn btn-outline-primary btn-sm px-4">
             Create Account

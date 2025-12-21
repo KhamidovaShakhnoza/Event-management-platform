@@ -2,33 +2,45 @@
 {% block title %}All Events - Pevent{% endblock %}
 
 {% block content %}
-<h3 class="mb-4" style="color:#ec4899;">All Events</h3>
+
+<h3 class="mb-4" style="color:#ec4899;">Upcoming Events</h3>
 
 {% if events %}
-  {# ONE CARD PER EVENT, STACKED VERTICALLY #}
+
+  {# ONE EVENT PER ROW, CLEAN & READABLE #}
   {% for event in events %}
+
     <div class="pevent-event-card d-flex align-items-start mb-4">
 
       {# LEFT: IMAGE (if exists) #}
       {% if event.image_url %}
         <div class="pevent-event-thumb mr-4">
           {% if event.image_url.startswith('http') %}
-            <img src="{{ event.image_url }}"
-                 alt="{{ event.title }}"
-                 class="event-card-img">
+            <img
+              src="{{ event.image_url }}"
+              alt="{{ event.title }}"
+              class="event-card-img"
+            >
           {% else %}
-            <img src="{{ url_for('static', filename=event.image_url) }}"
-                 alt="{{ event.title }}"
-                 class="event-card-img">
+            <img
+              src="{{ url_for('static', filename=event.image_url) }}"
+              alt="{{ event.title }}"
+              class="event-card-img"
+            >
           {% endif %}
-        </div>
-      {% endif %}
+        {% else %}
+          <div class="pevent-event-placeholder"></div>
+        {% endif %}
+      </div>
 
-      {# RIGHT: TEXT + BOOK BUTTON #}
+      {# RIGHT: EVENT DETAILS #}
       <div class="flex-grow-1">
+
         <h4 class="mb-1">
-          <a href="{{ url_for('views.event_detail', event_id=event.id) }}"
-             class="pevent-event-title-link">
+          <a
+            href="{{ url_for('views.event_detail', event_id=event.id) }}"
+            class="pevent-event-title-link"
+          >
             {{ event.title }}
           </a>
         </h4>
@@ -55,9 +67,12 @@
            class="btn btn-outline-primary btn-sm">
           Book now
         </a>
+
       </div>
     </div>
+
   {% endfor %}
+
 {% else %}
   <p class="text-muted">No events yet. Check back soon.</p>
 {% endif %}

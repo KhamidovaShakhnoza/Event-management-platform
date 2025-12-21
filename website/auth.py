@@ -44,7 +44,7 @@ def choose_role():
     return render_template("choose_role.html", user=current_user)
 
 
-# ---------- SIGN UP ----------
+# ---------------- SIGN UP ----------------
 @auth.route('/sign-up', methods=['GET', 'POST'])
 def sign_up():
     # read role from query string (?role=user or ?role=admin)
@@ -75,9 +75,9 @@ def sign_up():
                 password=generate_password_hash(password1, method='pbkdf2:sha256')
             )
 
-
             db.session.add(new_user)
             db.session.commit()
+
             login_user(new_user, remember=True)
             flash('Account created!', category='success')
             return redirect(url_for('views.home'))

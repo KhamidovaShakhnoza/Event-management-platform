@@ -2,6 +2,7 @@ from . import db
 from flask_login import UserMixin
 from datetime import datetime
 
+
 class User(db.Model, UserMixin):
     id = db.Column(db.Integer, primary_key=True)
     email = db.Column(db.String(150), unique=True)
@@ -17,7 +18,7 @@ class Event(db.Model):
     description = db.Column(db.Text, nullable=False)
     location = db.Column(db.String(150), nullable=False)
 
-    # date and time of the event
+    # event schedule
     date = db.Column(db.Date, nullable=False)
     time = db.Column(db.Time, nullable=False)
 
@@ -26,9 +27,11 @@ class Event(db.Model):
 
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
-    # who created it (admin)
+    # link event to admin who created it
     creator_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
     creator = db.relationship('User', backref='events')
+
+
 class Registration(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'))

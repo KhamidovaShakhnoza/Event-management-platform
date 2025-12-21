@@ -3,138 +3,144 @@
 
 {% block content %}
 
-<h3 class="mb-4" style="color:#ec4899;">Edit event</h3>
+<h3 class="mb-4" style="color:#ec4899;">Edit your event</h3>
 
 <div class="pevent-card">
-  <form
-    method="POST"
-    enctype="multipart/form-data"
-  >
-    <!-- TITLE -->
-    <div class="form-group">
-      <label for="title">Title *</label>
-      <input
-        type="text"
-        class="form-control"
-        id="title"
-        name="title"
-        value="{{ event.title }}"
-        required
-      />
-    </div>
+    <form method="POST" enctype="multipart/form-data">
 
-    <!-- DESCRIPTION -->
-    <div class="form-group">
-      <label for="description">Description *</label>
-      <textarea
-        class="form-control"
-        id="description"
-        name="description"
-        rows="3"
-        required
-      >{{ event.description }}</textarea>
-    </div>
-
-    <div class="form-row">
-      <!-- DATE -->
-      <div class="form-group col-md-4">
-        <label for="date">Date *</label>
-        <input
-          type="date"
-          class="form-control"
-          id="date"
-          name="date"
-          value="{{ event.date.isoformat() }}"
-          required
-        />
-      </div>
-
-      <!-- TIME -->
-      <div class="form-group col-md-4">
-        <label for="time">Time *</label>
-        <input
-          type="time"
-          class="form-control"
-          id="time"
-          name="time"
-          value="{{ event.time.strftime('%H:%M') if event.time }}"
-          required
-        />
-      </div>
-
-      <!-- LOCATION -->
-      <div class="form-group col-md-4">
-        <label for="location">Location *</label>
-        <input
-          type="text"
-          class="form-control"
-          id="location"
-          name="location"
-          value="{{ event.location }}"
-          required
-        />
-      </div>
-    </div>
-
-    <!-- CATEGORY -->
-    <div class="form-group">
-      <label for="category">Category (optional)</label>
-      <input
-        type="text"
-        class="form-control"
-        id="category"
-        name="category"
-        value="{{ event.category or '' }}"
-      />
-    </div>
-
-    <!-- IMAGE FILE -->
-    <div class="form-group">
-      <label for="image">Event image (optional)</label>
-
-      {% if event.image_url %}
-        <div class="mb-2">
-          <small class="d-block text-muted mb-1">Current image:</small>
-          {% if event.image_url.startswith('http') %}
-            <img
-              src="{{ event.image_url }}"
-              alt="{{ event.title }}"
-              class="pevent-event-image-detail mb-2"
+        <!-- TITLE -->
+        <div class="form-group">
+            <label for="title">Event title *</label>
+            <input
+                type="text"
+                class="form-control"
+                id="title"
+                name="title"
+                value="{{ event.title }}"
+                required
             />
-          {% else %}
-            <img
-              src="{{ url_for('static', filename=event.image_url) }}"
-              alt="{{ event.title }}"
-              class="pevent-event-image-detail mb-2"
-            />
-          {% endif %}
         </div>
-      {% endif %}
 
-      <input
-        type="file"
-        class="form-control-file"
-        id="image"
-        name="image"
-        accept="image/*"
-      />
-      <small class="form-text text-muted">
-        Upload a new image to replace the current one (JPG, PNG or GIF).
-      </small>
-    </div>
+        <!-- DESCRIPTION -->
+        <div class="form-group">
+            <label for="description">Description *</label>
+            <textarea
+                class="form-control"
+                id="description"
+                name="description"
+                rows="3"
+                required
+            >{{ event.description }}</textarea>
+        </div>
 
-    <div class="d-flex justify-content-end mt-4">
-      <a
-        href="{{ url_for('views.profile') }}"
-        class="btn btn-outline-secondary mr-2"
-      >
-        Cancel
-      </a>
-      <button type="submit" class="btn btn-outline-primary">
-        Save changes
-      </button>
-    </div>
-  </form>
+        <div class="form-row">
+
+            <!-- DATE -->
+            <div class="form-group col-md-4">
+                <label for="date">Date *</label>
+                <input
+                    type="date"
+                    class="form-control"
+                    id="date"
+                    name="date"
+                    value="{{ event.date.isoformat() }}"
+                    required
+                />
+            </div>
+
+            <!-- TIME -->
+            <div class="form-group col-md-4">
+                <label for="time">Time *</label>
+                <input
+                    type="time"
+                    class="form-control"
+                    id="time"
+                    name="time"
+                    value="{{ event.time.strftime('%H:%M') if event.time }}"
+                    required
+                />
+            </div>
+
+            <!-- LOCATION -->
+            <div class="form-group col-md-4">
+                <label for="location">Location *</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    id="location"
+                    name="location"
+                    value="{{ event.location }}"
+                    required
+                />
+            </div>
+
+        </div>
+
+        <!-- CATEGORY -->
+        <div class="form-group">
+            <label for="category">Category (optional)</label>
+            <input
+                type="text"
+                class="form-control"
+                id="category"
+                name="category"
+                value="{{ event.category or '' }}"
+            />
+        </div>
+
+        <!-- IMAGE -->
+        <div class="form-group">
+            <label for="image">Event image (optional)</label>
+
+            {% if event.image_url %}
+                <div class="mb-2">
+                    <small class="d-block text-muted mb-1">
+                        Current image:
+                    </small>
+
+                    {% if event.image_url.startswith('http') %}
+                        <img
+                            src="{{ event.image_url }}"
+                            alt="{{ event.title }}"
+                            class="pevent-event-image-detail"
+                        />
+                    {% else %}
+                        <img
+                            src="{{ url_for('static', filename=event.image_url) }}"
+                            alt="{{ event.title }}"
+                            class="pevent-event-image-detail"
+                        />
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            <input
+                type="file"
+                class="form-control-file"
+                id="image"
+                name="image"
+                accept="image/*"
+            />
+            <small class="form-text text-muted">
+                Upload a new image only if you want to replace the current one.
+            </small>
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="d-flex justify-content-end mt-4">
+            <a
+                href="{{ url_for('views.profile') }}"
+                class="btn btn-outline-secondary mr-2"
+            >
+                Cancel
+            </a>
+
+            <button type="submit" class="btn btn-outline-primary">
+                Save changes
+            </button>
+        </div>
+
+    </form>
 </div>
 
 {% endblock %}
