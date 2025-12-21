@@ -10,7 +10,7 @@ def create_app():
     app = Flask(__name__)
 
     # basic app config
-    app.config['SECRET_KEY'] = 'your-secret-key-here'
+    app.config['SECRET_KEY'] = 'password'
 
     # 🔹 MySQL connection string
     # change USER, PASSWORD and DB NAME to match your MySQL
